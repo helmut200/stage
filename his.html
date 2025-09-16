@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Chauffeurs - Société de Transport</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .action-buttons button {
+            padding: 5px 10px;
+            margin-right: 5px;
+        }
+        .edit-btn {
+            background-color: #f39c12;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+        }
+        .search-container {
+            margin-bottom: 20px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 50%;
+            border-radius: 8px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestion des Chauffeurs</h1>
+        
+        <!-- Formulaire d'ajout/modification -->
+        <div id="form-container">
+            <h2 id="form-title">Ajouter un nouveau chauffeur</h2>
+            <form id="chauffeur-form">
+                <input type="hidden" id="chauffeur-id">
+                <div class="form-group">
+                    <label for="nom">Nom:</label>
+                    <input type="text" id="nom" required>
+                </div>
+                <div class="form-group">
+                    <label for="prenom">Prénom:</label>
+                    <input type="text" id="prenom" required>
+                </div>
+                <div class="form-group">
+                    <label for="cin">CIN:</label>
+                    <input type="text" id="cin" required>
+                </div>
+                <div class="form-group">
+                    <label for="permis">Numéro de permis:</label>
+                    <input type="text" id="permis" required>
+                </div>
+                <div class="form-group">
+                    <label for="date-naissance">Date de naissance:</label>
+                    <input type="date" id="date-naissance" required>
+                </div>
+                <div class="form-group">
+                    <label for="date-embauche">Date d'embauche:</label>
+                    <input type="date" id="date-embauche" required>
+                </div>
+                <div class="form-group">
+                    <label for="telephone">Téléphone:</label>
+                    <input type="tel" id="telephone" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email">
+                </div>
+                <div class="form-group">
+                    <label for="adresse">Adresse:</label>
+                    <input type="text" id="adresse">
+                </div>
+                <div class="form-group">
+                    <label for="statut">Statut:</label>
+                    <select id="statut" required>
+                        <option value="actif">Actif</option>
+                        <option value="inactif">Inactif</option>
+                        <option value="congé">Congé</option>
+                        <option value="suspendu">Suspendu</option>
+                    </select>
+                </div>
+                <button type="submit" id="submit-btn">Enregistrer</button>
+                <button type="button" id="cancel-btn" style="display: none;">Annuler</button>
+            </form>
+        </div>
+        
+        <!-- Barre de recherche -->
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Rechercher un chauffeur...">
+            <button id="search-btn">Rechercher</button>
+            <button id="reset-search-btn">Réinitialiser</button>
+        </div>
+        
+        <!-- Tableau des chauffeurs -->
+        <h2>Liste des Chauffeurs</h2>
+        <table id="chauffeurs-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>CIN</th>
+                    <th>Permis</th>
+                    <th>Téléphone</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="chauffeurs-list">
+                <!-- Les données seront ajoutées dynamiquement ici -->
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Modal de confirmation de suppression -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Confirmer la suppression</h2>
+            <p>Êtes-vous sûr de vouloir supprimer ce chauffeur?</p>
+            <button id="confirm-delete-btn">Confirmer</button>
+            <button id="cancel-delete-btn">Annuler</button>
+        </div>
+    </div>
+
+    <script>
+        // Données des chauffeurs (simulation d'une base de données)
+        let chauffeurs = [
+            {
+                id: 1,
+                nom: "Dupont",
+                prenom: "Jean",
+                cin: "AB123456",
+                permis: "XYZ789",
+                dateNaissance: "1985-05-15",
+                dateEmbauche: "2010-06-20",
+                telephone: "0612345678",
+                email: "jean.dupont@example.com",
+                adresse: "123 Rue Principale, Paris",
+                statut: "actif"
+            },
+            {
+                id: 2,
+                nom: "Martin",
+                prenom: "Sophie",
+                cin: "CD789012",
+                permis: "ABC456",
+                dateNaissance: "1990-11-22",
+                dateEmbauche: "2015-03-10",
+                telephone: "0698765432",
+                email: "sophie.martin@example.com",
+                adresse: "456 Avenue Centrale, Lyon",
+                statut: "congé"
+            }
+        ];
+        
+        // Variables pour gérer l'état
+        let currentChauffeurId = null;
+        let isEditing = false;
+        
+        // Éléments du DOM
+        const form = document.getElementById('chauffeur-form');
+        const chauffeursList = document.getElementById('chauffeurs-list');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const formTitle = document.getElementById('form-title');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const resetSearchBtn = document.getElementById('reset-search-btn');
+        const deleteModal = document.getElementById('delete-modal');
+        const closeModal = document.getElementsByClassName('close')[0];
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+        
+        // Afficher les chauffeurs dans le tableau
+        function displayChauffeurs(chauffeursToDisplay = chauffeurs) {
+            chauffeursList.innerHTML = '';
+            
+            chauffeursToDisplay.forEach(chauffeur => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${chauffeur.id}</td>
+                    <td>${chauffeur.nom}</td>
+                    <td>${chauffeur.prenom}</td>
+                    <td>${chauffeur.cin}</td>
+                    <td>${chauffeur.permis}</td>
+                    <td>${chauffeur.telephone}</td>
+                    <td>${chauffeur.statut}</td>
+                    <td class="action-buttons">
+                        <button class="edit-btn" data-id="${chauffeur.id}">Modifier</button>
+                        <button class="delete-btn" data-id="${chauffeur.id}">Supprimer</button>
+                    </td>
+                `;
+                
+                chauffeursList.appendChild(row);
+            });
+            
+            // Ajouter les événements aux boutons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => editChauffeur(e.target.getAttribute('data-id')));
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => openDeleteModal(e.target.getAttribute('data-id')));
+            });
+        }
+        
+        // Ajouter ou modifier un chauffeur
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const chauffeurData = {
+                nom: document.getElementById('nom').value,
+                prenom: document.getElementById('prenom').value,
+                cin: document.getElementById('cin').value,
+                permis: document.getElementById('permis').value,
+                dateNaissance: document.getElementById('date-naissance').value,
+                dateEmbauche: document.getElementById('date-embauche').value,
+                telephone: document.getElementById('telephone').value,
+                email: document.getElementById('email').value,
+                adresse: document.getElementById('adresse').value,
+                statut: document.getElementById('statut').value
+            };
+            
+            if (isEditing) {
+                // Modification
+                const index = chauffeurs.findIndex(c => c.id === currentChauffeurId);
+                if (index !== -1) {
+                    chauffeurs[index] = { ...chauffeurs[index], ...chauffeurData };
+                }
+            } else {
+                // Ajout
+                const newId = chauffeurs.length > 0 ? Math.max(...chauffeurs.map(c => c.id)) + 1 : 1;
+                chauffeurs.push({ id: newId, ...chauffeurData });
+            }
+            
+            // Réinitialiser le formulaire
+            resetForm();
+            displayChauffeurs();
+        });
+        
+        // Modifier un chauffeur
+        function editChauffeur(id) {
+            const chauffeur = chauffeurs.find(c => c.id === parseInt(id));
+            
+            if (chauffeur) {
+                isEditing = true;
+                currentChauffeurId = chauffeur.id;
+                formTitle.textContent = 'Modifier le chauffeur';
+                submitBtn.textContent = 'Mettre à jour';
+                cancelBtn.style.display = 'inline-block';
+                
+                // Remplir le formulaire
+                document.getElementById('chauffeur-id').value = chauffeur.id;
+                document.getElementById('nom').value = chauffeur.nom;
+                document.getElementById('prenom').value = chauffeur.prenom;
+                document.getElementById('cin').value = chauffeur.cin;
+                document.getElementById('permis').value = chauffeur.permis;
+                document.getElementById('date-naissance').value = chauffeur.dateNaissance;
+                document.getElementById('date-embauche').value = chauffeur.dateEmbauche;
+                document.getElementById('telephone').value = chauffeur.telephone;
+                document.getElementById('email').value = chauffeur.email;
+                document.getElementById('adresse').value = chauffeur.adresse;
+                document.getElementById('statut').value = chauffeur.statut;
+            }
+        }
+        
+        // Annuler la modification
+        cancelBtn.addEventListener('click', resetForm);
+        
+        // Réinitialiser le formulaire
+        function resetForm() {
+            form.reset();
+            isEditing = false;
+            currentChauffeurId = null;
+            formTitle.textContent = 'Ajouter un nouveau chauffeur';
+            submitBtn.textContent = 'Enregistrer';
+            cancelBtn.style.display = 'none';
+        }
+        
+        // Ouvrir le modal de suppression
+        function openDeleteModal(id) {
+            currentChauffeurId = parseInt(id);
+            deleteModal.style.display = 'block';
+        }
+        
+        // Fermer le modal de suppression
+        closeModal.addEventListener('click', () => {
+            deleteModal.style.display = 'none';
+        });
+        
+        cancelDeleteBtn.addEventListener('click', () => {
+            deleteModal.style.display = 'none';
+        });
+        
+        // Confirmer la suppression
+        confirmDeleteBtn.addEventListener('click', () => {
+            chauffeurs = chauffeurs.filter(c => c.id !== currentChauffeurId);
+            displayChauffeurs();
+            deleteModal.style.display = 'none';
+        });
+        
+        // Rechercher des chauffeurs
+        searchBtn.addEventListener('click', () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            
+            if (searchTerm.trim() === '') {
+                displayChauffeurs();
+                return;
+            }
+            
+            const filteredChauffeurs = chauffeurs.filter(chauffeur => 
+                chauffeur.nom.toLowerCase().includes(searchTerm) ||
+                chauffeur.prenom.toLowerCase().includes(searchTerm) ||
+                chauffeur.cin.toLowerCase().includes(searchTerm) ||
+                chauffeur.permis.toLowerCase().includes(searchTerm) ||
+                chauffeur.telephone.toLowerCase().includes(searchTerm)
+            );
+            
+            displayChauffeurs(filteredChauffeurs);
+        });
+        
+        // Réinitialiser la recherche
+        resetSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            displayChauffeurs();
+        });
+        
+        // Afficher les chauffeurs au chargement de la page
+        displayChauffeurs();
+    </script>
+</body>
+</html>

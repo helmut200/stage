@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Bus - Société de Transport</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .form-container {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border: 1px solid #dee2e6;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.2);
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+        .btn-warning:hover {
+            background-color: #d35400;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tr:hover {
+            background-color: #e9ecef;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        .action-buttons button {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-container input {
+            flex: 1;
+            max-width: 400px;
+        }
+        .status-active {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        .status-maintenance {
+            color: #f39c12;
+            font-weight: 600;
+        }
+        .status-out {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow: auto;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 25px;
+            border-radius: 8px;
+            width: 50%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            animation: modalopen 0.3s;
+        }
+        @keyframes modalopen {
+            from {opacity: 0; transform: translateY(-50px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: #333;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        .badge-success {
+            background-color: #27ae60;
+            color: white;
+        }
+        .badge-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestion du Parc Bus</h1>
+        
+        <!-- Formulaire d'ajout/modification -->
+        <div class="form-container">
+            <h2 id="form-title">Ajouter un nouveau bus</h2>
+            <form id="bus-form">
+                <input type="hidden" id="bus-id">
+                <div class="form-row" style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="immatriculation">Immatriculation*</label>
+                        <input type="text" id="immatriculation" required placeholder="AA-123-BB">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="marque">Marque*</label>
+                        <input type="text" id="marque" required placeholder="Mercedes, Volvo...">
+                    </div>
+                </div>
+                
+                <div class="form-row" style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="modele">Modèle*</label>
+                        <input type="text" id="modele" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="annee">Année de fabrication*</label>
+                        <input type="number" id="annee" min="1990" max="2025" required>
+                    </div>
+                </div>
+                
+                <div class="form-row" style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="capacite">Capacité (places)*</label>
+                        <input type="number" id="capacite" min="10" max="100" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="kilometrage">Kilométrage (km)</label>
+                        <input type="number" id="kilometrage" min="0">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="type">Type de bus*</label>
+                    <select id="type" required>
+                        <option value="">Sélectionner...</option>
+                        <option value="standard">Standard</option>
+                        <option value="articule">Articulé</option>
+                        <option value="minibus">Minibus</option>
+                        <option value="double-etage">Double étage</option>
+                        <option value="touristique">Touristique</option>
+                    </select>
+                </div>
+                
+                <div class="form-row" style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="date-mise-service">Date mise en service*</label>
+                        <input type="date" id="date-mise-service" required>
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="derniere-revision">Dernière révision</label>
+                        <input type="date" id="derniere-revision">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="statut">Statut*</label>
+                    <select id="statut" required>
+                        <option value="actif">En service</option>
+                        <option value="maintenance">En maintenance</option>
+                        <option value="hors-service">Hors service</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="equipements">Équipements</label>
+                    <textarea id="equipements" rows="3" placeholder="Climatisation, WiFi, Ceintures de sécurité..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" rows="2" placeholder="Informations supplémentaires..."></textarea>
+                </div>
+                
+                <div>
+                    <button type="submit" class="btn-primary" id="submit-btn">Enregistrer</button>
+                    <button type="button" class="btn-secondary" id="cancel-btn" style="display: none;">Annuler</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Barre de recherche et filtres -->
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Rechercher par immatriculation, marque ou modèle...">
+            <select id="filter-statut">
+                <option value="">Tous les statuts</option>
+                <option value="actif">En service</option>
+                <option value="maintenance">En maintenance</option>
+                <option value="hors-service">Hors service</option>
+            </select>
+            <select id="filter-type">
+                <option value="">Tous les types</option>
+                <option value="standard">Standard</option>
+                <option value="articule">Articulé</option>
+                <option value="minibus">Minibus</option>
+                <option value="double-etage">Double étage</option>
+                <option value="touristique">Touristique</option>
+            </select>
+            <button class="btn-primary" id="search-btn">Filtrer</button>
+            <button class="btn-secondary" id="reset-search-btn">Réinitialiser</button>
+        </div>
+        
+        <!-- Tableau des bus -->
+        <h2>Liste des Bus</h2>
+        <table id="buses-table">
+            <thead>
+                <tr>
+                    <th>Immatriculation</th>
+                    <th>Marque/Modèle</th>
+                    <th>Type</th>
+                    <th>Capacité</th>
+                    <th>Kilométrage</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="buses-list">
+                <!-- Les données seront ajoutées dynamiquement ici -->
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Modal de confirmation de suppression -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Confirmation de suppression</h2>
+            <p>Êtes-vous sûr de vouloir supprimer ce bus de la flotte?</p>
+            <p id="bus-to-delete"></p>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancel-delete-btn">Annuler</button>
+                <button class="btn-danger" id="confirm-delete-btn">Confirmer la suppression</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Données des bus (simulation d'une base de données)
+        let buses = [
+            {
+                id: 1,
+                immatriculation: "AB-123-CD",
+                marque: "Mercedes",
+                modele: "Citaro",
+                annee: 2018,
+                capacite: 52,
+                kilometrage: 125430,
+                type: "standard",
+                dateMiseService: "2018-03-15",
+                derniereRevision: "2023-06-20",
+                statut: "actif",
+                equipements: "Climatisation, WiFi, Ceintures de sécurité",
+                notes: "Véhicule très bien entretenu"
+            },
+            {
+                id: 2,
+                immatriculation: "EF-456-GH",
+                marque: "Volvo",
+                modele: "7900",
+                annee: 2020,
+                capacite: 85,
+                kilometrage: 87650,
+                type: "articule",
+                dateMiseService: "2020-05-10",
+                derniereRevision: "2023-09-12",
+                statut: "maintenance",
+                equipements: "Climatisation, Porte-vélos",
+                notes: "Révision moteur en cours"
+            },
+            {
+                id: 3,
+                immatriculation: "IJ-789-KL",
+                marque: "Iveco",
+                modele: "Daily",
+                annee: 2019,
+                capacite: 24,
+                kilometrage: 65420,
+                type: "minibus",
+                dateMiseService: "2019-07-22",
+                derniereRevision: "2023-04-15",
+                statut: "actif",
+                equipements: "Sièges confort, ABS",
+                notes: "Utilisé pour les circuits touristiques"
+            }
+        ];
+        
+        // Variables pour gérer l'état
+        let currentBusId = null;
+        let isEditing = false;
+        
+        // Éléments du DOM
+        const form = document.getElementById('bus-form');
+        const busesList = document.getElementById('buses-list');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const formTitle = document.getElementById('form-title');
+        const searchInput = document.getElementById('search-input');
+        const filterStatut = document.getElementById('filter-statut');
+        const filterType = document.getElementById('filter-type');
+        const searchBtn = document.getElementById('search-btn');
+        const resetSearchBtn = document.getElementById('reset-search-btn');
+        const deleteModal = document.getElementById('delete-modal');
+        const closeModal = document.getElementsByClassName('close')[0];
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+        const busToDelete = document.getElementById('bus-to-delete');
+        
+        // Afficher les bus dans le tableau
+        function displayBuses(busesToDisplay = buses) {
+            busesList.innerHTML = '';
+            
+            if (busesToDisplay.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="7" style="text-align: center;">Aucun bus trouvé</td>`;
+                busesList.appendChild(row);
+                return;
+            }
+            
+            busesToDisplay.forEach(bus => {
+                const row = document.createElement('tr');
+                
+                // Déterminer la classe CSS pour le statut
+                let statusClass = '';
+                if (bus.statut === 'actif') statusClass = 'status-active';
+                else if (bus.statut === 'maintenance') statusClass = 'status-maintenance';
+                else if (bus.statut === 'hors-service') statusClass = 'status-out';
+                
+                row.innerHTML = `
+                    <td><span class="badge badge-primary">${bus.immatriculation}</span></td>
+                    <td><strong>${bus.marque}</strong> ${bus.modele} (${bus.annee})</td>
+                    <td>${formatType(bus.type)}</td>
+                    <td>${bus.capacite} <small>places</small></td>
+                    <td>${bus.kilometrage ? bus.kilometrage.toLocaleString() + ' km' : '-'}</td>
+                    <td class="${statusClass}">${formatStatut(bus.statut)}</td>
+                    <td class="action-buttons">
+                        <button class="btn-warning edit-btn" data-id="${bus.id}">Modifier</button>
+                        <button class="btn-danger delete-btn" data-id="${bus.id}">Supprimer</button>
+                    </td>
+                `;
+                
+                busesList.appendChild(row);
+            });
+            
+            // Ajouter les événements aux boutons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => editBus(e.target.getAttribute('data-id')));
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => openDeleteModal(e.target.getAttribute('data-id')));
+            });
+        }
+        
+        // Formater le type pour l'affichage
+        function formatType(type) {
+            const types = {
+                'standard': 'Standard',
+                'articule': 'Articulé',
+                'minibus': 'Minibus',
+                'double-etage': 'Double étage',
+                'touristique': 'Touristique'
+            };
+            return types[type] || type;
+        }
+        
+        // Formater le statut pour l'affichage
+        function formatStatut(statut) {
+            const statuts = {
+                'actif': 'En service',
+                'maintenance': 'En maintenance',
+                'hors-service': 'Hors service'
+            };
+            return statuts[statut] || statut;
+        }
+        
+        // Ajouter ou modifier un bus
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const busData = {
+                immatriculation: document.getElementById('immatriculation').value,
+                marque: document.getElementById('marque').value,
+                modele: document.getElementById('modele').value,
+                annee: parseInt(document.getElementById('annee').value),
+                capacite: parseInt(document.getElementById('capacite').value),
+                kilometrage: document.getElementById('kilometrage').value ? parseInt(document.getElementById('kilometrage').value) : null,
+                type: document.getElementById('type').value,
+                dateMiseService: document.getElementById('date-mise-service').value,
+                derniereRevision: document.getElementById('derniere-revision').value || null,
+                statut: document.getElementById('statut').value,
+                equipements: document.getElementById('equipements').value,
+                notes: document.getElementById('notes').value
+            };
+            
+            if (isEditing) {
+                // Modification
+                const index = buses.findIndex(b => b.id === currentBusId);
+                if (index !== -1) {
+                    buses[index] = { ...buses[index], ...busData };
+                }
+            } else {
+                // Ajout
+                const newId = buses.length > 0 ? Math.max(...buses.map(b => b.id)) + 1 : 1;
+                buses.push({ id: newId, ...busData });
+            }
+            
+            // Réinitialiser le formulaire
+            resetForm();
+            displayBuses();
+        });
+        
+        // Modifier un bus
+        function editBus(id) {
+            const bus = buses.find(b => b.id === parseInt(id));
+            
+            if (bus) {
+                isEditing = true;
+                currentBusId = bus.id;
+                formTitle.textContent = 'Modifier le bus';
+                submitBtn.textContent = 'Mettre à jour';
+                cancelBtn.style.display = 'inline-block';
+                
+                // Remplir le formulaire
+                document.getElementById('bus-id').value = bus.id;
+                document.getElementById('immatriculation').value = bus.immatriculation;
+                document.getElementById('marque').value = bus.marque;
+                document.getElementById('modele').value = bus.modele;
+                document.getElementById('annee').value = bus.annee;
+                document.getElementById('capacite').value = bus.capacite;
+                document.getElementById('kilometrage').value = bus.kilometrage || '';
+                document.getElementById('type').value = bus.type;
+                document.getElementById('date-mise-service').value = bus.dateMiseService;
+                document.getElementById('derniere-revision').value = bus.derniereRevision || '';
+                document.getElementById('statut').value = bus.statut;
+                document.getElementById('equipements').value = bus.equipements || '';
+                document.getElementById('notes').value = bus.notes || '';
+                
+                // Faire défiler jusqu'au formulaire
+                document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Annuler la modification
+        cancelBtn.addEventListener('click', resetForm);
+        
+        // Réinitialiser le formulaire
+        function resetForm() {
+            form.reset();
+            isEditing = false;
+            currentBusId = null;
+            formTitle.textContent = 'Ajouter un nouveau bus';
+            submitBtn.textContent = 'Enregistrer';
+            cancelBtn.style.display = 'none';
+        }
+        
+        // Ouvrir le modal de suppression
+        function openDeleteModal(id) {
+            const bus = buses.find(b => b.id === parseInt(id));
+            if (bus) {
+                currentBusId = bus.id;
+                busToDelete.innerHTML = `Bus <strong>${bus.immatriculation}</strong> - ${bus.marque} ${bus.modele}`;
+                deleteModal.style.display = 'block';
+            }
+        }
+        
+        // Fermer le modal de suppression
+        function closeDeleteModal() {
+            deleteModal.style.display = 'none';
+        }
+        
+        closeModal.addEventListener('click', closeDeleteModal);
+        cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+        
+        // Confirmer la suppression
+        confirmDeleteBtn.addEventListener('click', () => {
+            buses = buses.filter(b => b.id !== currentBusId);
+            displayBuses();
+            closeDeleteModal();
+        });
+        
+        // Rechercher et filtrer les bus
+        function searchAndFilter() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const statutFilter = filterStatut.value;
+            const typeFilter = filterType.value;
+            
+            let filteredBuses = buses;
+            
+            // Appliquer le filre de recherche
+            if (searchTerm.trim() !== '') {
+                filteredBuses = filteredBuses.filter(bus => 
+                    bus.immatriculation.toLowerCase().includes(searchTerm) ||
+                    bus.marque.toLowerCase().includes(searchTerm) ||
+                    bus.modele.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Appliquer le filtre par statut
+            if (statutFilter) {
+                filteredBuses = filteredBuses.filter(bus => bus.statut === statutFilter);
+            }
+            
+            // Appliquer le filtre par type
+            if (typeFilter) {
+                filteredBuses = filteredBuses.filter(bus => bus.type === typeFilter);
+            }
+            
+            displayBuses(filteredBuses);
+        }
+        
+        // Écouter les événements de recherche/filtre
+        searchBtn.addEventListener('click', searchAndFilter);
+        
+        // Réinitialiser la recherche
+        resetSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            filterStatut.value = '';
+            filterType.value = '';
+            displayBuses();
+        });
+        
+        // Afficher les bus au chargement de la page
+        displayBuses();
+    </script>
+</body>
+</html>

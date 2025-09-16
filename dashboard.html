@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma Page d'Accueil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f4f4f4;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: #35424a;
+            color: #ffffff;
+            padding: 20px 0;
+            text-align: center;
+        }
+        
+        .container {
+            width: 80%;
+            margin: auto;
+            overflow: hidden;
+        }
+        
+        /* Style du menu déroulant */
+        nav {
+            background: #1d93e8;
+            padding: 10px 0;
+        }
+        
+        .menu-deroulant {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            position: relative;
+        }
+        
+        .menu-deroulant li {
+            margin: 0 15px;
+            position: relative;
+        }
+        
+        .menu-deroulant li a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            display: block;
+        }
+        
+        .menu-deroulant li a:hover {
+            background: #35424a;
+        }
+        
+        /* Sous-menu */
+        .sous-menu {
+            display: none;
+            position: absolute;
+            background: #35424a;
+            width: 200px;
+            list-style: none;
+            padding: 0;
+            top: 100%;
+            left: 0;
+        }
+        
+        .menu-deroulant li:hover .sous-menu {
+            display: block;
+        }
+        
+        .sous-menu li {
+            width: 100%;
+            border-bottom: 1px solid #3b53dd;
+        }
+        
+        .sous-menu li a {
+            padding: 10px;
+        }
+        
+        main {
+            padding: 20px 0;
+        }
+        
+        footer {
+            background: #35424a;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Bienvenue </h1>
+        </div>
+    </header>
+    
+    <nav>
+        <div class="container">
+            <ul class="menu-deroulant">
+                <li>
+                    <a href="/res/">Gestion de bus</a>
+                </li>
+                <li>
+                    <a href="/tk/">Gestion des clients</a>
+                </li>
+                <li>
+                    <a href="/his/">Gestion des chauffeurs</a>
+                </li>
+                <li>
+                    <a href="/cc/">Gestion des trajets</a>
+                    <ul class="sous-menu">
+                        <li><a href="#">Notre histoire</a></li>
+                        <li><a href="#">Notre équipe</a></li>
+                        <li><a href="#">Nos valeurs</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="/rr/">Reservations</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <section>
+            <h2>Contenu principal</h2>
+<p> Page de gestion d'une gare routiere </p>
+        </section>
+    </main>            
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 . STAGE EN ENTREPRISE.</p>
+        </div>
+    </footer>
+</body>
+</html>

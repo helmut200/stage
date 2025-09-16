@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des lignes de trajets - Société de Transport</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button.delete {
+            background-color: #e74c3c;
+        }
+        button.delete:hover {
+            background-color: #c0392b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .actions {
+            white-space: nowrap;
+        }
+        .search-container {
+            margin-bottom: 20px;
+        }
+        .notification {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestion des lignes de trajets</h1>
+        
+        <div id="notification" class="notification"></div>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Rechercher une ligne...">
+        </div>
+        
+        <form id="trajetForm">
+            <input type="hidden" id="trajetId">
+            
+            <div class="form-group">
+                <label for="numeroLigne">Numéro de ligne</label>
+                <input type="text" id="numeroLigne" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="depart">Ville de départ</label>
+                <input type="text" id="depart" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="arrivee">Ville d'arrivée</label>
+                <input type="text" id="arrivee" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="distance">Distance (km)</label>
+                <input type="number" id="distance" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="duree">Durée estimée</label>
+                <input type="text" id="duree" placeholder="HH:MM" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="prix">Prix du billet</label>
+                <input type="number" id="prix" step="0.01" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="frequence">Fréquence</label>
+                <select id="frequence" required>
+                    <option value="">Sélectionner...</option>
+                    <option value="Quotidien">Quotidien</option>
+                    <option value="Hebdomadaire">Hebdomadaire</option>
+                    <option value="Mensuel">Mensuel</option>
+                    <option value="Occasionnel">Occasionnel</option>
+                </select>
+            </div>
+            
+            <button type="submit" id="saveBtn">Enregistrer</button>
+            <button type="button" id="cancelBtn">Annuler</button>
+        </form>
+        
+        <table id="trajetsTable">
+            <thead>
+                <tr>
+                    <th>Numéro</th>
+                    <th>Départ</th>
+                    <th>Arrivée</th>
+                    <th>Distance</th>
+                    <th>Durée</th>
+                    <th>Prix</th>
+                    <th>Fréquence</th>
+                    <th class="actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="trajetsList">
+                <!-- Les lignes seront ajoutées dynamiquement ici -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Variables globales
+        let trajets = JSON.parse(localStorage.getItem('trajets')) || [];
+        let editingId = null;
+
+        // DOM Elements
+        const trajetForm = document.getElementById('trajetForm');
+        const trajetsList = document.getElementById('trajetsList');
+        const searchInput = document.getElementById('searchInput');
+        const notification = document.getElementById('notification');
+
+        // Événements
+        document.addEventListener('DOMContentLoaded', renderTrajets);
+        trajetForm.addEventListener('submit', handleSubmit);
+        document.getElementById('cancelBtn').addEventListener('click', cancelEdit);
+        searchInput.addEventListener('input', searchTrajets);
+
+        // Fonctions
+        function renderTrajets(trajetsToRender = trajets) {
+            trajetsList.innerHTML = '';
+            
+            if (trajetsToRender.length === 0) {
+                trajetsList.innerHTML = '<tr><td colspan="8" style="text-align: center;">Aucune ligne de trajet enregistrée</td></tr>';
+                return;
+            }
+            
+            trajetsToRender.forEach(trajet => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${trajet.numeroLigne}</td>
+                    <td>${trajet.depart}</td>
+                    <td>${trajet.arrivee}</td>
+                    <td>${trajet.distance} km</td>
+                    <td>${trajet.duree}</td>
+                    <td>${trajet.prix.toFixed(2)} €</td>
+                    <td>${trajet.frequence}</td>
+                    <td class="actions">
+                        <button onclick="editTrajet('${trajet.id}')">Modifier</button>
+                        <button class="delete" onclick="deleteTrajet('${trajet.id}')">Supprimer</button>
+                    </td>
+                `;
+                trajetsList.appendChild(tr);
+            });
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            const trajetData = {
+                numeroLigne: document.getElementById('numeroLigne').value,
+                depart: document.getElementById('depart').value,
+                arrivee: document.getElementById('arrivee').value,
+                distance: parseFloat(document.getElementById('distance').value),
+                duree: document.getElementById('duree').value,
+                prix: parseFloat(document.getElementById('prix').value),
+                frequence: document.getElementById('frequence').value
+            };
+            
+            if (editingId) {
+                // Mise à jour
+                updateTrajet(editingId, trajetData);
+                showNotification('Ligne mise à jour avec succès', 'success');
+            } else {
+                // Création
+                addTrajet(trajetData);
+                showNotification('Ligne ajoutée avec succès', 'success');
+            }
+            
+            trajetForm.reset();
+            editingId = null;
+            document.getElementById('saveBtn').textContent = 'Enregistrer';
+        }
+
+        function addTrajet(trajetData) {
+            const newTrajet = {
+                id: Date.now().toString(),
+                ...trajetData
+            };
+            
+            trajets.push(newTrajet);
+            saveToLocalStorage();
+            renderTrajets();
+        }
+
+        function updateTrajet(id, updatedData) {
+            trajets = trajets.map(trajet => 
+                trajet.id === id ? { ...trajet, ...updatedData } : trajet
+            );
+            
+            saveToLocalStorage();
+            renderTrajets();
+        }
+
+        function deleteTrajet(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette ligne ?')) {
+                trajets = trajets.filter(trajet => trajet.id !== id);
+                saveToLocalStorage();
+                renderTrajets();
+                showNotification('Ligne supprimée avec succès', 'success');
+                
+                if (editingId === id) {
+                    trajetForm.reset();
+                    editingId = null;
+                    document.getElementById('saveBtn').textContent = 'Enregistrer';
+                }
+            }
+        }
+
+        function editTrajet(id) {
+            const trajetToEdit = trajets.find(trajet => trajet.id === id);
+            if (trajetToEdit) {
+                document.getElementById('trajetId').value = trajetToEdit.id;
+                document.getElementById('numeroLigne').value = trajetToEdit.numeroLigne;
+                document.getElementById('depart').value = trajetToEdit.depart;
+                document.getElementById('arrivee').value = trajetToEdit.arrivee;
+                document.getElementById('distance').value = trajetToEdit.distance;
+                document.getElementById('duree').value = trajetToEdit.duree;
+                document.getElementById('prix').value = trajetToEdit.prix;
+                document.getElementById('frequence').value = trajetToEdit.frequence;
+                
+                editingId = id;
+                document.getElementById('saveBtn').textContent = 'Mettre à jour';
+                
+                // Faire défiler jusqu'au formulaire
+                document.getElementById('trajetForm').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function cancelEdit() {
+            trajetForm.reset();
+            editingId = null;
+            document.getElementById('saveBtn').textContent = 'Enregistrer';
+        }
+
+        function searchTrajets() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const filteredTrajets = trajets.filter(trajet => 
+                trajet.numeroLigne.toLowerCase().includes(searchTerm) ||
+                trajet.depart.toLowerCase().includes(searchTerm) ||
+                trajet.arrivee.toLowerCase().includes(searchTerm) ||
+                trajet.frequence.toLowerCase().includes(searchTerm)
+            );
+            
+            renderTrajets(filteredTrajets);
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('trajets', JSON.stringify(trajets));
+        }
+
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = 'notification ' + type;
+            
+            setTimeout(() => {
+                notification.className = 'notification';
+                notification.textContent = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Application</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .btn-danger {
+            background-color: #f44336;
+        }
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+        .btn-primary {
+            background-color: #2196F3;
+        }
+        .btn-primary:hover {
+            background-color: #0b7dda;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestion des Utilisateurs</h1>
+        
+        <!-- Formulaire pour ajouter/modifier -->
+        <form id="userForm">
+            <input type="hidden" id="userId">
+            <div class="form-group">
+                <label for="name">Nom:</label>
+                <input type="text" id="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Téléphone:</label>
+                <input type="text" id="phone">
+            </div>
+            <button type="submit" class="btn-primary" id="saveBtn">Enregistrer</button>
+            <button type="button" class="btn-danger" id="cancelBtn" style="display: none;">Annuler</button>
+        </form>
+        
+        <!-- Tableau pour afficher les données -->
+        <table id="userTable">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Téléphone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+                <!-- Les données seront ajoutées ici dynamiquement -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Données initiales (simule une base de données)
+        let users = [
+            { id: 1, name: "Jean Dupont", email: "jean@example.com", phone: "0123456789" },
+            { id: 2, name: "Marie Martin", email: "marie@example.com", phone: "0987654321" }
+        ];
+        
+        let currentId = 3; // Pour générer de nouveaux IDs
+        let editingId = null; // ID de l'utilisateur en cours d'édition
+        
+        // Éléments du DOM
+        const userForm = document.getElementById('userForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const userIdInput = document.getElementById('userId');
+        const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const userTableBody = document.getElementById('userTableBody');
+        
+        // Afficher les utilisateurs dans le tableau
+        function renderUsers() {
+            userTableBody.innerHTML = '';
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phone}</td>
+                    <td>
+                        <button class="btn-primary" onclick="editUser(${user.id})">Modifier</button>
+                        <button class="btn-danger" onclick="deleteUser(${user.id})">Supprimer</button>
+                    </td>
+                `;
+                userTableBody.appendChild(row);
+            });
+        }
+        
+        // Ajouter ou modifier un utilisateur
+        userForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userData = {
+                name: nameInput.value,
+                email: emailInput.value,
+                phone: phoneInput.value
+            };
+            
+            if (editingId) {
+                // Modification
+                const index = users.findIndex(user => user.id === editingId);
+                users[index] = { ...users[index], ...userData };
+                editingId = null;
+                saveBtn.textContent = 'Enregistrer';
+                cancelBtn.style.display = 'none';
+            } else {
+                // Ajout
+                userData.id = currentId++;
+                users.push(userData);
+            }
+            
+            renderUsers();
+            userForm.reset();
+        });
+        
+        // Éditer un utilisateur
+        window.editUser = function(id) {
+            const user = users.find(user => user.id === id);
+            if (user) {
+                nameInput.value = user.name;
+                emailInput.value = user.email;
+                phoneInput.value = user.phone;
+                userIdInput.value = user.id;
+                editingId = id;
+                saveBtn.textContent = 'Mettre à jour';
+                cancelBtn.style.display = 'inline-block';
+            }
+        };
+        
+        // Supprimer un utilisateur
+        window.deleteUser = function(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
+                users = users.filter(user => user.id !== id);
+                renderUsers();
+                if (editingId === id) {
+                    cancelEdit();
+                }
+            }
+        };
+        
+        // Annuler l'édition
+        cancelBtn.addEventListener('click', cancelEdit);
+        
+        function cancelEdit() {
+            userForm.reset();
+            editingId = null;
+            saveBtn.textContent = 'Enregistrer';
+            cancelBtn.style.display = 'none';
+        }
+        
+        // Afficher les utilisateurs au chargement
+        renderUsers();
+    </script>
+</body>
+</html>
